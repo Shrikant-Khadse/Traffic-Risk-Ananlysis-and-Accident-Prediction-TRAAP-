@@ -40,11 +40,15 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-gray-50 flex flex-col sm:flex-row">
       <Sidebar activeView={activeView} onViewChange={setActiveView} />
-      <main className="flex-1 flex">
-        {renderMainContent()}
-        <AlertsPanel />
+      <main className="flex-1 flex flex-col lg:flex-row">
+        <div className="flex-1 min-w-0">
+          {renderMainContent()}
+        </div>
+        <div className="w-full lg:w-[420px] xl:w-[460px] border-t border-gray-200 lg:border-t-0 lg:border-l bg-gray-50">
+          <AlertsPanel />
+        </div>
       </main>
     </div>
   );

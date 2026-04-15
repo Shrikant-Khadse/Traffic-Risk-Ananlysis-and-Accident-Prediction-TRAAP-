@@ -1,5 +1,5 @@
 // Sidebar.jsx
-import React, { useState } from "react";
+import { useState } from "react";
 import { ActiveView } from "../App";
 import {
   LayoutDashboard,
@@ -65,8 +65,8 @@ export default function Sidebar({ activeView, onViewChange }: SidebarProps) {
   return (
     <div
       className={`${
-        isCollapsed ? "w-20" : "w-64"
-      } bg-gradient-to-b from-purple-700 to-purple-900 text-white transition-all duration-300 ease-in-out flex flex-col`}
+        isCollapsed ? "w-20 sm:w-20" : "w-full sm:w-64"
+      } bg-gradient-to-b from-purple-700 to-purple-900 text-white transition-all duration-300 ease-in-out flex flex-col sm:min-h-screen`}
     >
       {/* Header */}
       <div className="p-6 border-b border-purple-600/30">
