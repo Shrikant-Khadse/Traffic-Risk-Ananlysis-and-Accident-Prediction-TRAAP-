@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Brain,
@@ -58,13 +58,23 @@ function parsePrediction(value: unknown, index: number): Prediction | null {
 
   const { city, riskScore, confidence, riskLevel, weatherCondition, timestamp } = value;
   const { speed, density, weather, time } = value.features;
-  const numericValues = [riskScore, confidence, speed, density, weather, time];
   if (
     typeof city !== 'string' ||
+    typeof riskScore !== 'number' ||
+    !Number.isFinite(riskScore) ||
+    typeof confidence !== 'number' ||
+    !Number.isFinite(confidence) ||
     typeof riskLevel !== 'string' ||
     typeof weatherCondition !== 'string' ||
     typeof timestamp !== 'string' ||
-    !numericValues.every((item) => typeof item === 'number' && Number.isFinite(item))
+    typeof speed !== 'number' ||
+    !Number.isFinite(speed) ||
+    typeof density !== 'number' ||
+    !Number.isFinite(density) ||
+    typeof weather !== 'number' ||
+    !Number.isFinite(weather) ||
+    typeof time !== 'number' ||
+    !Number.isFinite(time)
   ) {
     return null;
   }
@@ -106,6 +116,7 @@ export default function AccidentPrediction() {
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [dataSource, setDataSource] = useState<'backend' | 'demo'>('backend');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [cityFilter, setCityFilter] = useState('all');
@@ -115,7 +126,10 @@ export default function AccidentPrediction() {
   const fetchPredictions = useCallback(async (showLoading: boolean) => {
     if (showLoading) setIsRefreshing(true);
     try {
-      const response = await axios.get<unknown>('http://localhost:5000/api/predict');
+      const predictionEndpoint = import.meta.env.DEV
+        ? 'http://localhost:5000/api/predict'
+        : '/api/predict';
+      const response = await axios.get<unknown>(predictionEndpoint);
       if (!Array.isArray(response.data)) {
         throw new Error('The prediction service returned an unexpected response.');
       }
@@ -129,6 +143,7 @@ export default function AccidentPrediction() {
 
       setPredictions(parsed);
       setLastUpdated(new Date().toLocaleTimeString());
+      setDataSource(response.headers['x-traap-data-source'] === 'demo' ? 'demo' : 'backend');
       setErrorMessage('');
     } catch (error) {
       console.error('Error fetching accident predictions:', error);
@@ -183,10 +198,6 @@ export default function AccidentPrediction() {
     { name: 'Low', value: visiblePredictions.filter((item) => item.riskScore < 40).length, color: riskColors.low },
   ].filter((item) => item.value > 0);
 
-  const handleRiskBarClick = (data: { city?: string }) => {
-    if (data.city) setCityFilter(data.city);
-  };
-
   return (
     <div className="flex-1 overflow-y-auto p-6">
       <div className="mb-8">
@@ -196,7 +207,10 @@ export default function AccidentPrediction() {
         </div>
         <p className="text-gray-600">AI-powered accident prediction and prevention system</p>
         <p className="mt-2 text-xs text-gray-500">
-          Model output from the backend traffic/weather feed (mock data in this project) · Refreshes every 15 seconds · Risk score is the model&apos;s estimated risk probability
+          {dataSource === 'demo'
+            ? 'Vercel demo predictions · Sample data, not live model output'
+            : 'Local backend model output · Traffic/weather feed uses mock data · Risk score is an estimate'}
+          {' · '}Refreshes every 15 seconds
         </p>
       </div>
 
@@ -257,7 +271,7 @@ export default function AccidentPrediction() {
           <div className="mb-5 flex items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Current risk by city</h3>
-              <p className="text-sm text-gray-500">Select a bar to filter predictions</p>
+              <p className="text-sm text-gray-500">Use the city filter below to focus predictions</p>
             </div>
             <Gauge size={20} className="text-purple-600" aria-hidden="true" />
           </div>
@@ -273,8 +287,6 @@ export default function AccidentPrediction() {
                     dataKey="riskScore"
                     name="Risk probability"
                     radius={[6, 6, 0, 0]}
-                    cursor="pointer"
-                    onClick={handleRiskBarClick}
                   >
                     {visiblePredictions.map((prediction) => (
                       <Cell key={prediction.id} fill={riskColors[getRiskCategory(prediction.riskScore)]} />
