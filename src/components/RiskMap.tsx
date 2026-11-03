@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MapPin, Navigation, Zap } from 'lucide-react';
 
 export default function RiskMap() {
+  const [selectedZone, setSelectedZone] = useState<string | null>(null);
   const riskZones = [
     { name: 'Central Delhi', risk: 89, color: 'red', lat: 28.6139, lng: 77.2090 },
     { name: 'Mumbai Highway', risk: 72, color: 'orange', lat: 19.0760, lng: 72.8777 },
@@ -25,28 +26,34 @@ export default function RiskMap() {
         
         {/* Risk Zone Markers */}
         {riskZones.map((zone, index) => (
-          <div
+          <button
+            type="button"
             key={index}
-            className={`absolute transform -translate-x-1/2 -translate-y-1/2 group cursor-pointer`}
+            onClick={() => setSelectedZone(zone.name)}
+            aria-label={`Select ${zone.name}, risk ${zone.risk}%`}
+            aria-pressed={selectedZone === zone.name}
+            className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2"
             style={{
               left: `${20 + (index * 20)}%`,
               top: `${30 + (index * 15)}%`,
             }}
           >
-            <div className={`w-4 h-4 rounded-full ${
+            <div className={`h-4 w-4 rounded-full transition-transform ${
               zone.color === 'red' ? 'bg-red-500' :
               zone.color === 'orange' ? 'bg-orange-500' :
               zone.color === 'yellow' ? 'bg-yellow-500' : 'bg-green-500'
-            } border-2 border-white shadow-lg animate-pulse`}>
+            } border-2 border-white shadow-lg ${selectedZone === zone.name ? 'scale-150 ring-2 ring-gray-900 ring-offset-2' : 'animate-pulse'}`}>
             </div>
             
             {/* Tooltip */}
-            <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs rounded-lg px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-10">
+            <div className={`absolute bottom-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gray-900 px-3 py-2 text-xs text-white transition-opacity duration-200 ${
+              selectedZone === zone.name ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+            }`}>
               <div className="font-medium">{zone.name}</div>
               <div>Risk: {zone.risk}%</div>
               <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
             </div>
-          </div>
+          </button>
         ))}
 
         {/* Live indicator */}
@@ -59,7 +66,15 @@ export default function RiskMap() {
       {/* Risk Zones List */}
       <div className="space-y-2">
         {riskZones.map((zone, index) => (
-          <div key={index} className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors">
+          <button
+            type="button"
+            key={index}
+            onClick={() => setSelectedZone(zone.name)}
+            aria-pressed={selectedZone === zone.name}
+            className={`flex w-full items-center justify-between rounded-lg p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
+              selectedZone === zone.name ? 'bg-purple-50' : 'hover:bg-gray-50'
+            }`}
+          >
             <div className="flex items-center space-x-3">
               <MapPin size={16} className={
                 zone.color === 'red' ? 'text-red-500' :
@@ -77,7 +92,7 @@ export default function RiskMap() {
               </span>
               {zone.risk >= 70 && <Zap size={14} className="text-red-500" />}
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </div>

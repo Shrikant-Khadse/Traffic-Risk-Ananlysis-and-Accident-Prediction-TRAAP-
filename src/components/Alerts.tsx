@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import {
   AlertTriangle,
   MessageCircle,
-  Clock,
   CheckCircle,
   X,
   Send,
@@ -66,12 +65,42 @@ const sampleAlerts: Omit<Alert, "id" | "timestamp" | "whatsappSent" | "resolved"
     city: "Nagpur",
     priority: "medium",
   },
+  {
+    type: "warning",
+    title: "Traffic Congestion Alert",
+    description: "Slow-moving traffic reported near the city center.",
+    location: "Anna Salai",
+    city: "Chennai",
+    priority: "medium",
+  },
+  {
+    type: "info",
+    title: "Busy Junction Advisory",
+    description: "Traffic volume is elevated. Allow extra travel time.",
+    location: "A. J. C. Bose Road",
+    city: "Kolkata",
+    priority: "low",
+  },
+  {
+    type: "warning",
+    title: "Congestion Risk Detected",
+    description: "Heavy traffic reported during the evening commute.",
+    location: "HITEC City Road",
+    city: "Hyderabad",
+    priority: "medium",
+  },
 ];
 
-export default function Alerts() {
+interface AlertsProps {
+  initialCity?: string;
+}
+
+const alertFilters = ["all", "active", "resolved"] as const;
+
+export default function Alerts({ initialCity }: AlertsProps) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [filter, setFilter] = useState<"all" | "active" | "resolved">("all");
-  const [cityFilter, setCityFilter] = useState<string>("All");
+  const [filter, setFilter] = useState<(typeof alertFilters)[number]>("all");
+  const [cityFilter, setCityFilter] = useState<string>(initialCity ?? "All");
 
   // inject random alerts every 8s
   useEffect(() => {
@@ -153,10 +182,10 @@ export default function Alerts() {
       {/* Filters */}
       <div className="flex items-center justify-between mb-6">
         <div className="space-x-4">
-          {["all", "active", "resolved"].map((f) => (
+          {alertFilters.map((f) => (
             <button
               key={f}
-              onClick={() => setFilter(f as any)}
+              onClick={() => setFilter(f)}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 filter === f
                   ? "bg-purple-600 text-white"
@@ -176,6 +205,9 @@ export default function Alerts() {
           <option value="Delhi">Delhi</option>
           <option value="Mumbai">Mumbai</option>
           <option value="Bangalore">Bangalore</option>
+          <option value="Chennai">Chennai</option>
+          <option value="Kolkata">Kolkata</option>
+          <option value="Hyderabad">Hyderabad</option>
           <option value="Nagpur">Nagpur</option>
         </select>
       </div>

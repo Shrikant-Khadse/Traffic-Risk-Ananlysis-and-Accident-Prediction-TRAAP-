@@ -15,11 +15,20 @@ export type ActiveView = 'dashboard' | 'cities' | 'live-traffic' | 'accident-pre
 
 function App() {
   const [activeView, setActiveView] = React.useState<ActiveView>('dashboard');
+  const [isAlertsCollapsed, setIsAlertsCollapsed] = React.useState(false);
+  const [alertsCityFilter, setAlertsCityFilter] = React.useState<string | undefined>();
 
   const renderMainContent = () => {
     switch (activeView) {
       case 'cities':
-        return <Cities />;
+        return (
+          <Cities
+            onViewCityAlerts={(city) => {
+              setAlertsCityFilter(city);
+              setActiveView('alerts');
+            }}
+          />
+        );
       case 'live-traffic':
         return <LiveTraffic />;
       case 'accident-prediction':
@@ -27,7 +36,7 @@ function App() {
       case 'weather':
         return <WeatherConditions />;
       case 'alerts':
-        return <Alerts />;
+        return <Alerts initialCity={alertsCityFilter} />;
       case 'reports':
         return <Reports />;
       case 'knowledge-base':
@@ -41,13 +50,28 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col sm:flex-row">
-      <Sidebar activeView={activeView} onViewChange={setActiveView} />
+      <Sidebar
+        activeView={activeView}
+        onViewChange={(view) => {
+          setAlertsCityFilter(undefined);
+          setActiveView(view);
+        }}
+      />
       <main className="flex-1 flex flex-col lg:flex-row">
         <div className="flex-1 min-w-0">
           {renderMainContent()}
         </div>
-        <div className="w-full lg:w-[420px] xl:w-[460px] border-t border-gray-200 lg:border-t-0 lg:border-l bg-gray-50">
-          <AlertsPanel />
+        <div
+          className={`shrink-0 border-t border-gray-200 bg-gray-50 transition-[width] duration-300 ease-in-out lg:border-l lg:border-t-0 ${
+            isAlertsCollapsed
+              ? 'w-full lg:w-16'
+              : 'w-full lg:w-[420px] xl:w-[460px]'
+          }`}
+        >
+          <AlertsPanel
+            isCollapsed={isAlertsCollapsed}
+            onToggle={() => setIsAlertsCollapsed((collapsed) => !collapsed)}
+          />
         </div>
       </main>
     </div>

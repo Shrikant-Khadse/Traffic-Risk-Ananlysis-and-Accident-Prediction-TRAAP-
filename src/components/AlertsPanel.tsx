@@ -6,7 +6,15 @@ import {
   CloudFog,
   AlertTriangle,
   Ambulance,
+  Bell,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+
+interface AlertPanelProps {
+  isCollapsed: boolean;
+  onToggle: () => void;
+}
 
 interface Alert {
   id: number;
@@ -25,7 +33,7 @@ const icons: Record<string, JSX.Element> = {
   emergency: <Ambulance className="text-orange-500" size={20} />,
 };
 
-export default function AlertPanel() {
+export default function AlertPanel({ isCollapsed, onToggle }: AlertPanelProps) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [cityFilter, setCityFilter] = useState<string>("All");
 
@@ -84,23 +92,52 @@ export default function AlertPanel() {
       ? alerts
       : alerts.filter((alert) => alert.city === cityFilter);
 
+  if (isCollapsed) {
+    return (
+      <div className="flex items-center justify-between p-4 lg:min-h-screen lg:flex-col lg:justify-start">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label="Expand Live Alerts"
+          title="Expand Live Alerts"
+          className="rounded-lg p-2 text-gray-700 transition-colors hover:bg-gray-200"
+        >
+          <ChevronRight size={20} />
+        </button>
+        <Bell className="text-gray-500" size={20} aria-hidden="true" />
+      </div>
+    );
+  }
+
   return (
-    <div className="p-4 bg-white shadow-md rounded-xl border border-gray-200">
+    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-md">
       {/* Header */}
       <div className="flex justify-between items-center mb-3">
         <h2 className="text-lg font-bold text-gray-800">Live Alerts</h2>
-        <select
-          value={cityFilter}
-          onChange={(e) => setCityFilter(e.target.value)}
-          className="border border-gray-300 rounded px-2 py-1 text-sm"
-        >
-          <option value="All">All Cities</option>
-          <option value="Mumbai">Mumbai</option>
-          <option value="Delhi">Delhi</option>
-          <option value="Pune">Pune</option>
-          <option value="Nagpur">Nagpur</option>
-          <option value="Bangalore">Bangalore</option>
-        </select>
+        <div className="flex items-center gap-2">
+          <select
+            value={cityFilter}
+            onChange={(e) => setCityFilter(e.target.value)}
+            aria-label="Filter alerts by city"
+            className="rounded border border-gray-300 px-2 py-1 text-sm"
+          >
+            <option value="All">All Cities</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Pune">Pune</option>
+            <option value="Nagpur">Nagpur</option>
+            <option value="Bangalore">Bangalore</option>
+          </select>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label="Collapse Live Alerts"
+            title="Collapse Live Alerts"
+            className="rounded-lg p-2 text-gray-700 transition-colors hover:bg-gray-100"
+          >
+            <ChevronLeft size={20} />
+          </button>
+        </div>
       </div>
 
       {/* Alerts List */}
